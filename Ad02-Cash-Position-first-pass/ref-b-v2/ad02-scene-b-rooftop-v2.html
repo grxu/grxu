@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ad 02 Scene B v2: rooftop billboard, rectangular and slanted</title>
+<title>Ad 02 Scene B v2: rooftop billboard, rectangular and level</title>
 <!--
   Scene B v2 reference. 1080x1350 (4:5). Render at 2x for the Higgsfield ref.
   Default = blank plate ref (attach this one). Add #mock to the URL for the check mock with copy (never attach).
-  The board is a true rectangle rotated -3deg (right side raised). No keystone, no perspective distort.
+  The board is a true rectangle, level (tilt 0deg). No keystone, no perspective distort.
 -->
 <style>
   :root{
-    --tilt:-3deg;
+    --tilt:0deg;
     --face:#F8F9FE;
     --violet:#400685; --red:#F76336; --green:#2DB34A;
     --frame:#bdb5aa; --frame-dark:#a59d92;
@@ -38,8 +38,8 @@
 
   /* struts */
   .strut{position:absolute;top:880px;width:26px;height:74px;background:linear-gradient(90deg,#8a847b,#a39d94,#7d776e);}
-  .s1{left:316px;top:902px;height:52px}
-  .s2{left:736px;top:880px;height:74px}
+  .s1{left:316px;top:888px;height:66px}
+  .s2{left:736px;top:888px;height:66px}
 
   /* billboard: true rectangle, slanted */
   .board{position:absolute;left:130px;top:96px;width:820px;height:792px;transform:rotate(var(--tilt));
