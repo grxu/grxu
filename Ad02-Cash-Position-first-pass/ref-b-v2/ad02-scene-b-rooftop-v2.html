@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ad 02 Scene B v2: rooftop billboard, rectangular and slanted</title>
+<!--
+  Scene B v2 reference. 1080x1350 (4:5). Render at 2x for the Higgsfield ref.
+  Default = blank plate ref (attach this one). Add #mock to the URL for the check mock with copy (never attach).
+  The board is a true rectangle rotated -3deg (right side raised). No keystone, no perspective distort.
+-->
+<style>
+  :root{
+    --tilt:-3deg;
+    --face:#F8F9FE;
+    --violet:#400685; --red:#F76336; --green:#2DB34A;
+    --frame:#bdb5aa; --frame-dark:#a59d92;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#000}
+  .scene{position:relative;width:1080px;height:1350px;overflow:hidden;
+    background:linear-gradient(180deg,#2d68b3 0%,#3f7fc6 40%,#7eaad8 66%,#a9c6e6 72%);}
+
+  /* neighbouring tower, right edge */
+  .tower{position:absolute;left:992px;top:300px;width:88px;height:1050px;
+    background:linear-gradient(90deg,#b09576,#a68a6b);}
+  .tower::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(180deg,transparent 0 52px,#8c745b 52px 66px);}
+
+  /* building: top floors, front-on */
+  .building{position:absolute;left:70px;top:950px;width:960px;height:400px;background:#dad5cc;
+    background-image:
+      linear-gradient(90deg,transparent 0 179px,#c4bdb1 179px 181px,transparent 181px),
+      linear-gradient(180deg,transparent 0 89px,#c4bdb1 89px 91px,transparent 91px);
+    background-size:180px 100%,100% 90px;}
+  .building::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:#cfc9bf;}
+  .side{position:absolute;left:0;top:964px;width:70px;height:386px;background:#b6aea3;}
+  .window{position:absolute;left:560px;top:1150px;width:90px;height:70px;background:#e6eaee;border:3px solid #9c958b;}
+
+  /* struts */
+  .strut{position:absolute;top:880px;width:26px;height:74px;background:linear-gradient(90deg,#8a847b,#a39d94,#7d776e);}
+  .s1{left:316px;top:902px;height:52px}
+  .s2{left:736px;top:880px;height:74px}
+
+  /* billboard: true rectangle, slanted */
+  .board{position:absolute;left:130px;top:96px;width:820px;height:792px;transform:rotate(var(--tilt));
+    transform-origin:50% 50%;background:linear-gradient(135deg,#cbc4b9,var(--frame) 45%,var(--frame-dark));
+    border-radius:3px;box-shadow:0 18px 30px rgba(20,40,80,.25);padding:30px;}
+  .face{position:relative;width:100%;height:100%;background:var(--face);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);overflow:hidden;}
+
+  /* poster copy: only shown in #mock */
+  .poster{display:none;position:absolute;inset:0;text-align:center;color:var(--violet);
+    font-family:"Museo Slab","DejaVu Serif",serif;font-weight:700;}
+  body.mock .poster{display:block}
+  .h1{position:absolute;left:0;right:0;top:92px;font-size:52px;line-height:1.16;letter-spacing:-.5px}
+  .not{position:absolute;left:0;right:0;top:268px;font-size:64px;letter-spacing:-.5px}
+  .not .y{position:relative;display:inline-block}
+  .not .y::after{content:"";position:absolute;left:-6px;right:-10px;top:52%;height:11px;border-radius:6px;
+    background:var(--red);transform:rotate(-4deg)}
+  .now{position:absolute;left:0;right:0;top:340px;font-size:190px;color:var(--green);letter-spacing:-3px;line-height:1}
+  .logo{position:absolute;left:50%;bottom:58px;width:220px;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="tower"></div>
+  <div class="side"></div>
+  <div class="building"><div></div></div>
+  <div class="window"></div>
+  <div class="strut s1"></div>
+  <div class="strut s2"></div>
+  <div class="board">
+    <div class="face">
+      <div class="poster">
+        <div class="h1">What’s your cash<br>position right now?</div>
+        <div class="not">Not <span class="y">yesterday’s</span>.</div>
+        <div class="now">Now.</div>
+        <img class="logo" src="logo.png" alt="truvio">
+      </div>
+    </div>
+  </div>
+</div>
+<script>if(location.hash==='#mock')document.body.classList.add('mock');</script>
+</body>
+</html>
