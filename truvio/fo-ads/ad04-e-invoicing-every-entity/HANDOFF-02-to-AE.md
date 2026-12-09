@@ -13,21 +13,19 @@ Read `HANDOFF.md` (the original brief) for the story. This file covers what chan
 5. **Stop.** Send Grady the draft and a short report. Don't render finals (full MP4, GIFs) until he says OK. That's build step 3 in `HANDOFF.md`.
 
 ## 1. Get the files
-The work is on GitHub, repo `grxu/grxu`, branch `claude/tender-carson-801ikx` (not merged to main), folder `truvio/fo-ads/ad04-e-invoicing-every-entity/`. Copy its `AE/` folder into:
+Grady gives you `Ad04-Strands-AE-handoff.zip` along with this file. It holds one folder, `Ad 04 - E-Invoicing Every Entity/`, containing `AE/`, `HANDOFF.md` and this file. Unzip it into:
 
-`OUTPUTS/Ads - F&O Products/Ad 04 - E-Invoicing Every Entity/AE/`
+`OUTPUTS/Ads - F&O Products/`
 
-That's the same OUTPUTS folder `HANDOFF.md` names, in Grady's workspace. One way to do it:
-
-```bash
-git clone --depth 1 --branch claude/tender-carson-801ikx https://github.com/grxu/grxu.git /tmp/grxu-ad04
-```
+That's the same OUTPUTS folder `HANDOFF.md` names, in Grady's workspace, so the files land in `OUTPUTS/Ads - F&O Products/Ad 04 - E-Invoicing Every Entity/AE/`. If that folder already exists, look at what's in it before you overwrite anything. From then on, the OUTPUTS copy is the master: Grady chose that over working from the repo.
 
 ```bash
-cp -R /tmp/grxu-ad04/truvio/fo-ads/ad04-e-invoicing-every-entity/AE/ "<workspace>/OUTPUTS/Ads - F&O Products/Ad 04 - E-Invoicing Every Entity/AE/"
+cd "<workspace>/OUTPUTS/Ads - F&O Products" && unzip -n "<path to>/Ad04-Strands-AE-handoff.zip"
 ```
 
-Also copy `HANDOFF.md` and this file next to `AE/`. From then on, the OUTPUTS copy is the source of truth: Grady chose that over working from the repo. If an `AE/` folder is already there, look at it before overwriting anything.
+`-n` never overwrites existing files. It skips them. If anything was skipped, compare the two versions before you replace any of them.
+
+Same files, if you don't have the zip: GitHub repo `grxu/grxu`, branch `claude/tender-carson-801ikx`, folder `truvio/fo-ads/ad04-e-invoicing-every-entity/`.
 
 What's in `AE/`:
 - `build_ad04_strands.jsx` builds everything from live layers.
