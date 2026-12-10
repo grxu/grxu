@@ -105,7 +105,7 @@ def match_layout(pg,L,R,W,o):
     hs=[]
     for i in range(n):
         a=L[i] if i<len(L) else ""; b=R[i] if i<len(R) else ""
-        h=max(pg.nlines(a,wl-10),pg.nlines(b,wr-10))*p+10
+        h=max(pg.nlines(a,wl-10),pg.nlines(b,wr-10))*p+o.get("pad",10)
         hs.append(h)
     if pitch: hs=[max(h,pitch) for h in hs]
     return sum(hs)+(n-1)*4,wl,wr,hs
@@ -187,11 +187,11 @@ def render(pg,items,y,x0,x1):
             L,R=it[1],it[2]
             for i,hh in enumerate(hs):
                 if i<len(L):
-                    pg.frame(yy,x0,wl,hh-2); pg.text(L[i],yy+5,x0+5,wl-10)
+                    pg.frame(yy,x0,wl,hh-2); pg.text(L[i],yy+o.get("pad",10)/2,x0+5,wl-10)
                     pg.shape(yy+(hh-2)/2-3.5,x0+wl+5,7,7,fill=DARK,path=CIRC)
                 if i<len(R):
                     rx=x0+W-wr
-                    pg.frame(yy,rx,wr,hh-2); pg.text(R[i],yy+5,rx+5,wr-10)
+                    pg.frame(yy,rx,wr,hh-2); pg.text(R[i],yy+o.get("pad",10)/2,rx+5,wr-10)
                     pg.shape(yy+(hh-2)/2-3.5,rx-12,7,7,fill=DARK,path=CIRC)
                 yy+=hh+4
         elif k=="LINES":
@@ -224,6 +224,11 @@ def build_page(roles,spec,deletes_extra=(),fs=12):
     rh=H(pg,refl["items"],rW)+14 if refl else 0
     strip_h=max(79.36,rh+10) if refl else 0
     strip_top=1068.3-strip_h if refl else 1068
+    # a locked strip can't be moved or resized: keep its geometry and fit inside it
+    lk=[e for e in roles.get("refl",{}).get("els",[]) if e["type"]=="shape" and e["w"]>600 and e.get("locked")] if refl else []
+    if lk:
+        strip_top,strip_h=lk[0]["top"],lk[0]["h"]
+        if rh+10>strip_h: pg.notes.append(f"REFLEKSI content {round(rh+10)} > locked strip {round(strip_h)}")
     bottom=strip_top-14 if refl else 1060
     # compute box heights
     def boxh(n,col):
@@ -237,7 +242,7 @@ def build_page(roles,spec,deletes_extra=(),fs=12):
     for r in rows:
         if len(r)==2: rowh.append(max(cell_h(r[0],"L"),cell_h(r[1],"R")))
         else: rowh.append(cell_h(r[0],"F"))
-    gap=30; top0=201.22
+    gap=30; top0=spec.get("top0",201.22)
     total=sum(rowh)+gap*(len(rows)-1)
     avail=bottom-top0
     info=dict(total=round(total),avail=round(avail),rowh=[round(h) for h in rowh],fs=fs)
@@ -311,9 +316,9 @@ def build_page(roles,spec,deletes_extra=(),fs=12):
             if e["type"]=="text": pg.pool.append(e["loc"])
             else: dels.append(e["loc"])
         st=strip_top
-        if strip: pg.ops+=[{"type":"resize_element","locator_id":strip[0]["loc"],"width":638.11,"height":round(strip_h,2)},{"type":"position_element","locator_id":strip[0]["loc"],"top":round(st,2),"left":76.69}]
-        if star: pg.ops.append({"type":"position_element","locator_id":star[0]["loc"],"top":round(st+(strip_h-53.45)/2,2),"left":50.79})
-        if lab: pg.ops.append({"type":"position_element","locator_id":lab[0]["loc"],"top":round(st+7,2),"left":114.05})
+        if strip and not lk: pg.ops+=[{"type":"resize_element","locator_id":strip[0]["loc"],"width":638.11,"height":round(strip_h,2)},{"type":"position_element","locator_id":strip[0]["loc"],"top":round(st,2),"left":76.69}]
+        if star and not lk: pg.ops.append({"type":"position_element","locator_id":star[0]["loc"],"top":round(st+(strip_h-53.45)/2,2),"left":50.79})
+        if lab and not lk: pg.ops.append({"type":"position_element","locator_id":lab[0]["loc"],"top":round(st+7,2),"left":114.05})
         # white box
         if white: pg.ops+=[{"type":"resize_element","locator_id":white[0]["loc"],"width":473.46,"height":round(strip_h-10,2)},{"type":"position_element","locator_id":white[0]["loc"],"top":round(st+5,2),"left":234.05}]
         else: pg.shape(st+5,234.05,473.46,strip_h-10,fill="#ffffff",r=20)
@@ -322,6 +327,10 @@ def build_page(roles,spec,deletes_extra=(),fs=12):
         pg.force_front=True
         render(pg,refl["items"],st+12,245.3,245.3+rW)
         pg.force_front=False
+    else:
+        for e in roles.get("refl",{}).get("els",[]):
+            if e["type"]=="text": pg.pool.append(e["loc"])
+            else: dels.append(e["loc"])
     ops=pg.finish(dels)
-    info.update(texts_used=len(pg.used),added=pg.added,pool_left=len(pg.pool),ops=len(ops))
+    info.update(texts_used=len(pg.used),added=pg.added,pool_left=len(pg.pool),ops=len(ops),notes=pg.notes)
     return ops,info
