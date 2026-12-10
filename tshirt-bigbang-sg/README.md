@@ -31,8 +31,9 @@ Notes for the vendor:
 - All text is converted to outlines, so no fonts are needed to open the files.
 - Colours are sRGB. White = 100% white ink.
 
-The other front option the team compared is kept in `print-files/options/` and
-`mockup/options/` (option 2 is the one chosen).
+Option 2 is the one chosen. The other front options the team compared
+(`print-files/options/` and `mockup/options/`) are not in `main`. They are kept
+on the archive branch `claude/brave-edison-i18pzh`.
 
 ## Editing
 
@@ -40,7 +41,7 @@ The other front option the team compared is kept in `print-files/options/` and
   named: *Flowers (full colour)*, which holds the watercolour as one embedded
   image; *B (white ink)*, a vector path you can resize or move; and on the
   back, *BIGBANG wordmark* and *Piano keys*.
-- **Swap the flowers:** the layouts live in `upload-here/layout-*/`.
+- **Swap the flowers:** the layouts live in `upload-here/layout-*/` (the raw Higgsfield PNGs are on the archive branch `claude/brave-edison-i18pzh`, not in `main`).
   `src/options.py` cuts out the white background, softens the generator's
   straight edge and places the B. `build.py` then uses
   `src/assets/option-2.png` (set by `EDITED_PNG`).

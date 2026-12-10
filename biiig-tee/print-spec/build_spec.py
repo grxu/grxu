@@ -1,7 +1,7 @@
 """BIIIG tee: vendor print files and A3 print spec sheets, one set per shirt colour.
 
 Uses the same sheet layout as the BIGBANG SG tee spec (tshirt-bigbang-sg/src/
-build.py on branch claude/brave-edison-i18pzh): flat front and back tees drawn
+build.py on branch main): flat front and back tees drawn
 in garment millimetres, pink dimension lines, and a notes table. Text is
 converted to outlines (Montserrat, SIL OFL), so no fonts are needed to open
 the files.

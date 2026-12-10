@@ -14,7 +14,7 @@ Keep the artboards at their print size (front 10 × 10 cm, back 27 × 31.7 cm),
 so the mockup shows the real size on the shirt.
 
 How to upload:
-1. Open https://github.com/grxu/grxu/tree/claude/brave-edison-i18pzh/tshirt-bigbang-sg/edited-upload
+1. Open https://github.com/grxu/grxu/tree/main/tshirt-bigbang-sg/edited-upload
 2. Click **Add file → Upload files** and drag the files in.
-3. Choose **Commit directly to the `claude/brave-edison-i18pzh` branch**, then
+3. Choose **Commit directly to the `main` branch**, then
    click **Commit changes**.

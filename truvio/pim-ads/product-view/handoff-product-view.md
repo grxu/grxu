@@ -1,6 +1,6 @@
 # Handoff: Product View ad (Truvio PIM, LinkedIn)
 
-14 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/pim-ads/product-view/` on branch `claude/peaceful-archimedes-6wot7d` (grxu/grxu).
+14 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/pim-ads/product-view/` on branch `main` (grxu/grxu).
 
 ## Where it stands
 - A 1:1 layout comp exists, with Illustrator files. The Product View in it is a drawn stand-in, not the real screenshot.

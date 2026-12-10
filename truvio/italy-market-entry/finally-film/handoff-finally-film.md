@@ -1,6 +1,6 @@
 # Handoff: Siamo finalmente in Italia (Italy market entry)
 
-24 to 25 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/italy-market-entry/finally-film/` on branch `claude/clever-hopper-kwrk4j` (grxu/grxu).
+24 to 25 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/italy-market-entry/finally-film/` on branch `main` (grxu/grxu).
 
 Reader: a new Claude session that builds the film natively in After Effects on Grady's Mac.
 
@@ -12,7 +12,7 @@ Reader: a new Claude session that builds the film natively in After Effects on G
 - Nothing is blocking the AE build.
 
 ## Next steps
-1. **Claude (new session):** get the folder onto the Mac. Pull branch `claude/clever-hopper-kwrk4j` of grxu/grxu, or unzip `finally-film-handoff.zip`. Play `animatic.mp4` and read this file.
+1. **Claude (new session):** get the folder onto the Mac. Pull branch `main` of grxu/grxu, or unzip `finally-film-handoff.zip`. Play `animatic.mp4` and read this file.
 2. **Claude:** build the AE project from `ae/ae-data.json`, following "How to edit" below. Set the type in Museo Slab 500, which is installed on Grady's Mac.
 3. **Claude:** render a 1080x1350 H.264 MP4 at 25fps and check it against `animatic.mp4` frame by frame at the times in the storyboard table.
 4. **Grady:** check the Italian copy with a native speaker, and swap in the official colour logo if one exists.

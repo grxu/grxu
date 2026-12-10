@@ -66,7 +66,7 @@ layout in the other colourway.
   back, Illustrator's private data block was removed so the edits show. It
   opens from the PDF content, so the original layer setup may come in
   simplified.
-- Repo: `grxu/grxu`, branch `claude/brave-edison-i18pzh`, folder
+- Repo: `grxu/grxu`, branch `main`, folder
   `tshirt-bigbang-sg/`.
 
 ## Rights note

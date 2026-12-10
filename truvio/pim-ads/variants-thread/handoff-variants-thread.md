@@ -1,6 +1,6 @@
 # Handoff: Variants thread (Truvio PIM LinkedIn ads)
 
-14 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/pim-ads/variants-thread/` on branch `claude/vibrant-maxwell-w3i1yc` (grxu/grxu).
+14 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/pim-ads/variants-thread/` on branch `main` (grxu/grxu).
 
 ## Where it stands
 - The static ad is laid out as a flat HTML mock and exported to Illustrator (`variants-thread-flat-1x1.ai` and `.svg`). Grady chose the flat layout on 14 Oct.

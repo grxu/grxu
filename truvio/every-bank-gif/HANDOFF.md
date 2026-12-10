@@ -25,7 +25,7 @@ Credits spent: 146.5. Higgsfield balance at handoff: 352.25.
 ## Files
 All stills are 2048×2048 and line up with T0. All clips are 1440×1440 at 24 fps, 73 frames.
 
-In this handoff zip the stills are high-quality JPEGs (`.jpg`) so the zip fits the upload limit. The cut-outs stay PNG (they carry alpha), and the clips are the originals. The lossless PNG stills are in the repo, `truvio/every-bank-gif/higgsfield-refs/`, on branch `claude/sleepy-knuth-bhx46w` of `grxu/grxu`.
+In this handoff zip the stills are high-quality JPEGs (`.jpg`) so the zip fits the upload limit. The cut-outs stay PNG (they carry alpha), and the clips are the originals. The lossless PNG stills are in the repo, `truvio/every-bank-gif/higgsfield-refs/`, on branch `main` of `grxu/grxu`.
 
 | File | What it is |
 |------|------------|

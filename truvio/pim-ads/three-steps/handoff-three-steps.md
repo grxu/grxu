@@ -1,6 +1,6 @@
 # Handoff: three steps (Truvio PIM ad)
 
-14 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/pim-ads/three-steps/` on branch `claude/gifted-franklin-gsed7s` (grxu).
+14 Oct 2026. Work by Grady with Claude. Repo folder: `truvio/pim-ads/three-steps/` on branch `main` (grxu).
 
 ## Where it stands
 - The Higgsfield prompt is written: Prompt A (recommended), Prompt B, a clean plate fallback, a brand check and a fixes list.

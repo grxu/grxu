@@ -25,7 +25,7 @@ cd "<workspace>/OUTPUTS/Ads - F&O Products" && unzip -n "<path to>/Ad04-Strands-
 
 `-n` never overwrites existing files. It skips them. If anything was skipped, compare the two versions before you replace any of them.
 
-Same files, if you don't have the zip: GitHub repo `grxu/grxu`, branch `claude/tender-carson-801ikx`, folder `truvio/fo-ads/ad04-e-invoicing-every-entity/`.
+Same files, if you don't have the zip: GitHub repo `grxu/grxu`, branch `main`, folder `truvio/fo-ads/ad04-e-invoicing-every-entity/`.
 
 What's in `AE/`:
 - `build_ad04_strands.jsx` builds everything from live layers.

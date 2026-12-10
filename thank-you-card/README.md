@@ -61,7 +61,7 @@ python3 src/build.py
 
 ## Credits and notes
 
-- The watercolour flowers come from the Floral B tee artwork (branch `claude/brave-edison-i18pzh`, `tshirt-bigbang-sg/`). They were generated with AI image models for that shirt.
+- The watercolour flowers come from the Floral B tee artwork (branch `main`, `tshirt-bigbang-sg/`). They were generated with AI image models for that shirt.
 - The crown lightstick, line flowers, piano keys and doodles are drawn in code for this card. They're inspired by the references, not traced.
 - Fonts: Ultra (Apache 2.0, licence in `fonts/`). Montserrat, Caveat Brush and Gaegu are under the SIL Open Font License 1.1 (Montserrat's copy is in `fonts/`).
 - "BIGBANG" and the crown lightstick are the group's / YG's marks. This card is fan merch packaging, so keep it to a thank-you insert. Don't present it as official merchandise.
