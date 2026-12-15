@@ -30,3 +30,26 @@ Prompt changes: none.
 - Next step for pose 2: run 2 with the fix row "Size or position drifted", plus a line saying he has exactly two hands and no hand is left in front of him.
 
 Contact sheets: `contact_clock-sheets.jpg` and `contact_poses_p1-2a-2b-3a-3b-4a.jpg` (order: pose 1, 2a, 2b, 3a, 3b, 4a).
+
+---
+
+# Round 2 (2026-12-15): clock and pose 2
+Credits used: 8 (4 images). Labels still show `nano_banana_2`.
+
+## Clock only, run 2/3
+Prompt change: fix row "Clock too high, low or big" (the 64% / wider-than-frame sentence added at the start). The 10 and no-ticks change carries over. No reference.
+- `Ad02_Clock_only_r2_pick1.png` = job b5bb288c-2691-4f25-8b09-c6e9db47f37c. Rim top at **55.2%** (was 45.5%). No ticks, no hands, 10-11-12-1-2 only, clean.
+  The clock's radius is right (fitted bezel radius about 1009px against a target of about 1030px), but the whole clock sits about 200px too high, and the numerals sit deeper in the face than the layout.
+  Moving it down 202px in AE puts the rim at 64%, but that cuts off the bottoms of the 10 and the 2 (see the mock in chat). That fixes the rim but not the layout.
+- The other take (71325c11) is rejected: rim at 45%, and it drew a minute-track ring of fine ticks.
+- One clock run is left (3/3).
+
+## Pose 2, run 2/2 (limit reached)
+Prompt changes: fix row "Size or position drifted", plus my own line: "He has exactly two hands: the right hand moves back with the arm, and no hand or part of a hand is left in the air in front of him."
+Both takes fixed the size (height within 1-2% of pose 1, same place). **Both still left a ghost hand floating on the lavender**, apart from the body.
+I painted the ghost hand out with a flat background fill. The `_raw` files are untouched.
+- Pick1 = `Ad02_Man_pose2_pick1.png` (raw: job f234414a-ade6-4320-b6b0-c70a5d42c88e). Right foot planted, left leg back, right arm swung down toward his hip, which is closest to the brief. There's a faint smear on the back of the knee and faint light marks right of the bundle. Check both on the cutout.
+- Pick2 = `Ad02_Man_pose2_pick2.png` (raw: job 3e478869-8fcd-484b-abfa-63e76458e05d). Same stride, but the right hand is held at chest height, so less of an arm swing.
+- Same man: yes. Bundle in left arm: yes. Feet height: the planted shoe is at about the same height as pose 1.
+
+Run cycle (pose 1 to 4): `contact_run-cycle_p1-p2-p3-p4.jpg`.
