@@ -40,3 +40,13 @@ Method: no edit. Two references: pose 1 for the man, and a grey mannequin pose g
 - Pose 6, job bc9bbedf: the swing leg is right, but pose 1's back leg stays too, so he has three legs. Job f21b2f32: a copy of pose 1.
 - The model still copies pose 1 whenever pose 1 is attached. The guide only adds parts on top of it.
 Contact sheet: `contact_fresh_p5-p6_guide-a-b.jpg` (each row: guide, take a, take b).
+
+## Text and pose guide only, no pose 1 attached (Grady's call): picks for 5 and 6
+Method: the pose guide is the only reference, and the prompt describes the man. 8 credits. All four takes drew him about 2x pose 1's size.
+- Pose 5 pick1 = `Ad02_Man_pose5_pick1.png`, job 9656a41a-69c6-42dc-b182-b795bc527dfb. Pose 1's leg outline, free arm swung back behind the hip, flat lavender background.
+- Pose 6 pick1 = `Ad02_Man_pose6_pick1.png`, job 99d78bab-3a72-4819-8868-1a72a1bd236d. A real passing stride: one leg planted straight, the other knee lifted in front, knees crossing, arm forward.
+- `_fit-to-pose1` versions: Claude scaled them down (0.48 and 0.46) so the head top sits at y 658 and the lowest shoe at y 1480, as in pose 1. The space around them is filled with #E6E8FC.
+- Drift against poses 1 to 4: a different face and fuller swept-up hair, a slimmer and more upright build, and a thicker bundle with no grey bars. Pose 6 stands more upright, so he reads smaller. It shows in an 8-frame cycle.
+- Rejected: job 6336c088 (pose 5) has a grey gradient background and floor shadow. Job 8db613ac (pose 6) stretches the back leg out, so it isn't a passing pose.
+- Credits for poses 5 to 8 in total: 40.
+Contact sheets: `contact_cycle_8-frames.jpg` (poses 1 to 8, with 5 and 6 fitted) and `contact_text-guide_p5a-p5b-p6a-p6b.jpg`.
