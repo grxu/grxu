@@ -33,3 +33,10 @@ Pose 1 man height for reference: 822px, head top at y 658, lowest shoe at y 1480
 - Poses 5 and 6 can't come from more pose 1 edits. Options for Grady: build pose 5 in AE from pose 1 with pose 7 pick1's back-swung arm, and build pose 6 by reusing pose 2 with a changed arm. Or start a fresh generation from a reference with the knees crossing.
 
 Contact sheets: `contact_cycle_p1-p4_p7-p8.jpg` (poses 1, 2, 3, 4, 7, 8) and `contact_rejected_p5-p6.jpg` (row 1: pose 5 run 1 and run 2, row 2: pose 6 run 1 and run 2).
+
+## Fresh renders for poses 5 and 6 (Grady's call), run 1, no keeper
+Method: no edit. Two references: pose 1 for the man, and a grey mannequin pose guide drawn by Claude (`guide_pose5.png`, `guide_pose6.png`, made by `draw.py`). 8 credits.
+- Pose 5, job 942d8e50: a copy of pose 1, arm forward. Job 99018bce: zoomed in about 2x, arm forward.
+- Pose 6, job bc9bbedf: the swing leg is right, but pose 1's back leg stays too, so he has three legs. Job f21b2f32: a copy of pose 1.
+- The model still copies pose 1 whenever pose 1 is attached. The guide only adds parts on top of it.
+Contact sheet: `contact_fresh_p5-p6_guide-a-b.jpg` (each row: guide, take a, take b).
