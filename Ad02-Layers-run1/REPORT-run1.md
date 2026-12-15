@@ -53,3 +53,14 @@ I painted the ghost hand out with a flat background fill. The `_raw` files are u
 - Same man: yes. Bundle in left arm: yes. Feet height: the planted shoe is at about the same height as pose 1.
 
 Run cycle (pose 1 to 4): `contact_run-cycle_p1-p2-p3-p4.jpg`.
+
+---
+
+# Round 3 (2026-12-15): clock, fresh start as a full circle
+Grady's call: render the whole clock and crop and place it in AE. All 12 numerals, no ticks, no hands, 4K square. Credits used: 8 (2 images).
+The model label is cleared up: the submission record says `nano_banana_pro`, and the status label for the same job says `nano_banana_2`. It's one job, so it's an internal name.
+- Pick1 = `Ad02_Clock_full_pick1_4096.png` (job 7b2e81a7-8926-4a4e-9ea4-65cc67fcb8bc). Clock diameter is 85% of the frame (about 3500px). It's centred, with no hands, no ticks and no cap.
+- Pick2 = `Ad02_Clock_full_pick2_4096.png` (job c4321dae-6548-4c67-8a50-f7e2e2670e11). Smaller clock (75%), same look.
+- Both cast a soft shadow on the background at the lower right. Mask the clock with a circle in AE and sit it on your own lavender solid.
+- To get 111% of the frame width you scale pick1 down to about 59%, so it stays sharp.
+- Mocks: `mock_clock_in-layout_centre109pct.png` puts the centre at 109% as in the layout (rim at 64%, but the 10 and 2 get cut by the bottom edge). `mock_clock_in-layout_centre104pct.png` puts the centre at 104% (rim at about 59%, with the 10 and 2 fully visible).
