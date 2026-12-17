@@ -1,4 +1,4 @@
-import sys
+import sys, datetime
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.formatting.rule import FormulaRule, CellIsRule
@@ -48,7 +48,7 @@ lists = {
     "Status": ["Done", "WIP", "On Hold", "On Review", "Outsource", "Canceled"],
     "Carried from": ["Q4 2026", "Q1 2027", "Q2 2027", "Q3 2027"],
     "Channel": ["LinkedIn organic", "LinkedIn ads", "Website"],
-    "KR3 Status": ["Blocked: awaiting PIC", "In progress", "Live"],
+    "Email type": ["Monthly newsletter", "Product update", "Event / webinar", "Content promotion", "Short announcement"],
 }
 REF = {}
 for i, (name, vals) in enumerate(lists.items()):
@@ -182,7 +182,9 @@ for q, sname in enumerate(QSHEETS, 1):
 
 # ---------------------------------------------------------------- OKR targets + sheets
 O = wb.create_sheet("OKRs 2027")
-K3 = wb.create_sheet("KR3 Pages")
+K3 = wb.create_sheet("KR3 Email")
+K3L = wb.create_sheet("KR3 LP Pages")
+K3R = wb.create_sheet("KR3 LP Results")
 K4 = wb.create_sheet("KR4 Tests")
 K5 = wb.create_sheet("KR5 Templates")
 K6 = wb.create_sheet("KR6 Brand Audit")
@@ -206,7 +208,12 @@ targets = [
     ("T_ONTIME_STRETCH", "KR1 On time, stretch", 0.95, PCT, ""),
     ("T_REWORK", "KR2 Major rework, maximum", 0.15, PCT, "Major ÷ Done tasks with Revision Type logged"),
     ("T_FIRSTROUND", "KR2 First-round approval (0 or 1 rounds), minimum", None, PCT, "Set after Q1 2027 data"),
-    ("T_KR3_WEEKS", "KR3 Weeks from PIC assigned to pages live", None, "0", "Agree once the F&O / BC PIC is in place"),
+    ("T_EMAIL_TPL_DATE", "KR3a Newsletter template live by", datetime.datetime(2027, 1, 7), DATE, "Every send after this date goes out on the new HubSpot template"),
+    ("T_LP_TPL_DATE", "KR3a Active landing pages on new template by", datetime.datetime(2027, 1, 31), DATE, "Target date"),
+    ("T_LP_TPL_LATEST", "KR3a Landing pages, latest acceptable date", datetime.datetime(2027, 2, 5), DATE, "Buffer. After this, unmoved pages show Late"),
+    ("T_EMAIL_UPLIFT", "KR3b Email CTR uplift vs 2026 baseline, minimum", None, PCT, "Agree with Jess. Lift on new-template sends, weighted by email type"),
+    ("T_LP_UPLIFT", "KR3c Landing page conversion uplift vs 2026 baseline, minimum", None, PCT, "Agree with Jess. Lift on pages while on the new template"),
+    ("T_UNSUB_MAX", "KR3 guardrail: unsubscribe change vs 2026 baseline, maximum", 0, PCT, "0% = no worse than 2026"),
     ("T_TESTS", "KR4 Documented tests per quarter", 2, "0", "LinkedIn organic or ads, data from Kavinda's dashboard and LinkedIn analytics"),
     ("T_TEMPLATE_SHARE", "KR5 Share of tasks served from a template, minimum", None, PCT, "Set after Q1 2027 data"),
     ("T_AUDIT", "KR6 Brand audit pass rate, minimum", 0.90, PCT, "10 assets made outside design per month"),
@@ -260,10 +267,27 @@ def comp(m):
     den = f"SUMPRODUCT(({rng(s,'AA')}=1)*{mon_mask(s,m)})"
     num = f"SUMPRODUCT(({rng(s,'AB')}=1)*{mon_mask(s,m)})"
     return f'=IF({den}=0,"",{num}/{den})'
-def kr3(m):
-    end = f"DATE({YEAR},{m+1},1)"
-    return (f'=IF(DATE({YEAR},{m},1)>TODAY(),"",IF(COUNTA(\'KR3 Pages\'!$B$4:$B$53)=0,"",'
-            f'COUNTIFS(\'KR3 Pages\'!$H$4:$H$53,"<"&{end})/COUNTA(\'KR3 Pages\'!$B$4:$B$53)))')
+EM = "'KR3 Email'"; LPP = "'KR3 LP Pages'"; LPR = "'KR3 LP Results'"
+def er(c): return f"{EM}!${c}$15:${c}$214"
+def lp(c): return f"{LPP}!${c}$8:${c}$57"
+def lr(c): return f"{LPR}!${c}$4:${c}$303"
+def mcrit(col, m):
+    return f'{col},">="&DATE({YEAR},{m},1),{col},"<"&DATE({YEAR},{m+1},1)'
+def kr3a_email(m):
+    den = f'COUNTIFS({mcrit(er("A"), m)},{er("B")},"<>")'
+    num = f'COUNTIFS({mcrit(er("A"), m)},{er("B")},"<>",{er("D")},"Yes")'
+    return f'=IF({den}=0,"",{num}/{den})'
+def kr3a_lp(m):
+    den = f'COUNTIFS({lp("A")},"<>",{lp("D")},"Yes")'
+    num = f'COUNTIFS({lp("D")},"Yes",{lp("F")},"<"&DATE({YEAR},{m+1},1))'
+    return f'=IF(OR(DATE({YEAR},{m},1)>TODAY(),{den}=0),"",{num}/{den})'
+def liftf(act, exp, flag, m, rng_fn):
+    num = f'SUMIFS({rng_fn(act)},{rng_fn(flag)},"Yes",{rng_fn(exp)},">0",{mcrit(rng_fn("A"), m)})'
+    den = f'SUMIFS({rng_fn(exp)},{rng_fn(flag)},"Yes",{rng_fn(exp)},">0",{mcrit(rng_fn("A"), m)})'
+    return f'=IF({den}=0,"",{num}/{den}-1)'
+def kr3b(m): return liftf("G", "M", "D", m, er)
+def kr3u(m): return liftf("H", "N", "D", m, er)
+def kr3c(m): return liftf("D", "I", "G", m, lr)
 def kr4(m):
     return (f'=IF(DATE({YEAR},{m},1)>TODAY(),"",COUNTIFS(\'KR4 Tests\'!$L$4:$L$103,">="&DATE({YEAR},{m},1),'
             f'\'KR4 Tests\'!$L$4:$L$103,"<"&DATE({YEAR},{m+1},1)))')
@@ -286,8 +310,12 @@ grid_rows = [
     ("KR1: 90% or more of Done tasks delivered by the Original Deadline", "=IF(T_ONTIME=\"\",\"\",T_ONTIME)", kr1, PCT, "ge", "Quarter tabs, by Deliver Time month"),
     ("KR2: 15% or less Major rework on Done tasks", "=IF(T_REWORK=\"\",\"\",T_REWORK)", kr2, PCT, "le", "Quarter tabs, Revision Type"),
     ("KR2b: First-round approval (0 or 1 feedback rounds)", "=IF(T_FIRSTROUND=\"\",\"\",T_FIRSTROUND)", fr, PCT, "ge", "Quarter tabs, Rounds. Target set after Q1"),
-    ("KR3: Priority product pages (F&O, BC) live with new imagery, % of listed pages", None, kr3, PCT, None, "KR3 Pages sheet. Clock starts when a PIC is assigned"),
-    ("KR3 status (input)", None, None, None, "kr3status", "Blocked: awaiting PIC / In progress / Live"),
+    ("KR3: Own the email newsletter and HubSpot landing pages. On new templates on schedule, CTR and conversion above 2026", None, None, None, "label", ""),
+    ("KR3a Email sends on the new template (% of sends that month)", 1, kr3a_email, PCT, "ge", "KR3 Email sheet. Template live by 7 Jan"),
+    ("KR3a Active landing pages on the new template (% at month end)", 1, kr3a_lp, PCT, "ge", "KR3 LP Pages sheet. Target 31 Jan, latest 5 Feb"),
+    ("KR3b Email CTR vs 2026 baseline (lift, weighted by email type)", "=IF(T_EMAIL_UPLIFT=\"\",\"\",T_EMAIL_UPLIFT)", kr3b, PCT, "ge", "KR3 Email sheet, new-template sends only"),
+    ("KR3c Landing page conversion vs 2026 baseline (lift)", "=IF(T_LP_UPLIFT=\"\",\"\",T_LP_UPLIFT)", kr3c, PCT, "ge", "KR3 LP Results sheet, pages on the new template"),
+    ("KR3 guardrail: unsubscribe rate vs 2026 baseline (change)", "=IF(T_UNSUB_MAX=\"\",\"\",T_UNSUB_MAX)", kr3u, PCT, "le", "KR3 Email sheet. Must not rise"),
     ("KR4: Documented A/B tests concluded (target per quarter)", "=IF(T_TESTS=\"\",\"\",T_TESTS)", kr4, "0", None, "KR4 Tests sheet, by Date concluded"),
     ("Objective 2: Build scalable and consistent design execution", None, None, None, None, None),
     ("KR5: Template families live, % of list", None, kr5a, PCT, None, "KR5 Templates sheet. List to come from Grady"),
@@ -299,6 +327,8 @@ grid_rows = [
 r = GR + 2
 for label, tgt, fn, fmt, cmp, src in grid_rows:
     a = O.cell(r, 1, label); a.alignment = WRAP; a.border = BORDER
+    if cmp == "label":
+        a.font = font(bold=True); O.row_dimensions[r].height = 30; r += 1; continue
     if fn is None and cmp != "kr3status":
         for j in range(15):
             O.cell(r, 1 + j).fill = SEC_FILL
@@ -333,37 +363,108 @@ for label, tgt, fn, fmt, cmp, src in grid_rows:
     O.row_dimensions[r].height = 30
     r += 1
 r += 1
-O.cell(r, 1, "Green = on target. Red = off target. Blank = no data that month. Grey = KR3 blocked, not scored.").font = font(italic=True, color=DGRAY)
+O.cell(r, 1, "Green = on target. Red = off target. Blank = no data that month. Lift = actual ÷ expected at the 2026 baseline, minus 1. +10% means 10% better than 2026.").font = font(italic=True, color=DGRAY)
 O.cell(r + 1, 1, "Monthly KR1, KR2 and KR5b read the quarter tab that holds that month. Move carried tasks to the tab of the quarter they are delivered in.").font = font(italic=True, color=DGRAY)
 O.freeze_panes = O.cell(GR + 2, 3)
 
-# --- KR3 Pages
-K3["A1"] = "KR3: Priority product pages, new imagery"; K3["A1"].font = font(bold=True, size=13, color=VIOLET)
-K3["A2"] = "Clock starts when a PIC is assigned. While a page has no PIC it shows Blocked and is not scored against you. Commerce shipped in 2026."
+# --- KR3 Email
+K3["A1"] = "KR3: Email (newsletter and every send you design)"; K3["A1"].font = font(bold=True, size=13, color=VIOLET)
+K3["A2"] = ("Scored metric: CTR = unique clicks ÷ delivered, on new-template sends, compared with the 2026 baseline of the same email type. "
+            "Open rate is context only. Unsubscribe rate is the guardrail.")
 K3["A2"].font = font(italic=True, color=DGRAY)
-header_row(K3, 3, ["Product", "Page", "PIC", "Blocker", "PIC assigned", "Weeks allowed", "Due (auto)", "Live date", "Status (auto)", "Notes"],
-           [12, 34, 16, 30, 13, 10, 13, 13, 18, 40])
-seed = [("F&O", "Page names TBC", "", "F&O expert on sick leave. New hire planned."),
-        ("BC", "Page names TBC", "", "Waiting on F&O / BC PIC hire.")]
-for i in range(50):
-    rr = 4 + i
-    if i < len(seed):
-        for j, v in enumerate(seed[i]):
-            K3.cell(rr, 1 + j, v)
-    K3[f"F{rr}"] = f'=IF(OR(E{rr}="",T_KR3_WEEKS=""),"",T_KR3_WEEKS)'
-    K3[f"G{rr}"] = f'=IF(OR(E{rr}="",NOT(ISNUMBER(F{rr}))),"",E{rr}+7*F{rr})'
-    K3[f"I{rr}"] = (f'=IF(B{rr}="","",IF(H{rr}<>"","Live",IF(E{rr}="","Blocked: awaiting PIC",'
-                    f'IF(AND(G{rr}<>"",TODAY()>G{rr}),"Late","In progress"))))')
-    for col in "EGH":
-        K3[f"{col}{rr}"].number_format = DATE
-    for col in "ABCDEFGHIJ":
-        K3[f"{col}{rr}"].border = BORDER; K3[f"{col}{rr}"].font = font()
-    for col in "GI":
-        K3[f"{col}{rr}"].fill = AUTO_FILL
-K3.conditional_formatting.add("I4:I53", CellIsRule(operator="equal", formula=['"Late"'], fill=RED))
-K3.conditional_formatting.add("I4:I53", CellIsRule(operator="equal", formula=['"Live"'], fill=GRN))
-K3.conditional_formatting.add("I4:I53", CellIsRule(operator="equal", formula=['"Blocked: awaiting PIC"'], fill=GREY))
-K3.freeze_panes = "A4"
+K3["A4"] = "Newsletter template live date (actual)"; K3["A4"].font = font(bold=True)
+K3["B4"].fill = INPUT_FILL; K3["B4"].number_format = DATE; K3["B4"].border = BORDER
+K3["C4"] = "Target"; K3["C4"].font = font(color=DGRAY)
+K3["D4"] = "=T_EMAIL_TPL_DATE"; K3["D4"].number_format = DATE
+K3["E4"] = '=IF(B4="",IF(TODAY()>T_EMAIL_TPL_DATE,"Late","Not yet"),IF(B4<=T_EMAIL_TPL_DATE,"On time","Late"))'
+K3["E4"].fill = AUTO_FILL; K3["E4"].font = font(bold=True)
+K3.conditional_formatting.add("E4", CellIsRule(operator="equal", formula=['"On time"'], fill=GRN))
+K3.conditional_formatting.add("E4", CellIsRule(operator="equal", formula=['"Late"'], fill=RED))
+for j, h in enumerate(["Email type", "2026 CTR", "2026 open rate", "2026 unsub rate", "2026 sends", "Source / note"]):
+    c = K3.cell(6, 1 + j, h); c.font = font(bold=True, color="FFFFFF"); c.fill = H_FILL; c.alignment = CENTER; c.border = BORDER
+for i, t in enumerate(lists["Email type"]):
+    rr = 7 + i
+    K3.cell(rr, 1, t).font = font(); K3.cell(rr, 1).border = BORDER
+    for j in range(2, 7):
+        c = K3.cell(rr, j); c.fill = INPUT_FILL; c.border = BORDER
+        c.number_format = PCT if j <= 4 else "0"
+K3["A12"] = "Baseline: 2026 averages from HubSpot email reports, one row per type. Fill once, then leave."
+K3["A12"].font = font(italic=True, color=DGRAY)
+LOGH = 14
+heads = ["Send date", "Email type", "Name / subject", "New template", "Delivered", "Opens", "Unique clicks", "Unsubscribes",
+         "CTR (auto)", "Open rate (auto)", "Unsub rate (auto)", "Baseline CTR (auto)", "Expected clicks (auto)",
+         "Expected unsubs (auto)", "Link / notes"]
+header_row(K3, LOGH, heads, [24, 18, 32, 10, 10, 9, 10, 10, 9, 9, 9, 10, 10, 10, 30])
+dv = DataValidation(type="list", formula1=REF["Email type"], allow_blank=True); K3.add_data_validation(dv); dv.add("B15:B214")
+dv = DataValidation(type="list", formula1=REF["Yes/No"], allow_blank=True); K3.add_data_validation(dv); dv.add("D15:D214")
+for rr in range(15, 215):
+    K3[f"A{rr}"].number_format = DATE
+    K3[f"I{rr}"] = f'=IF(OR(E{rr}="",G{rr}="",E{rr}=0),"",G{rr}/E{rr})'
+    K3[f"J{rr}"] = f'=IF(OR(E{rr}="",F{rr}="",E{rr}=0),"",F{rr}/E{rr})'
+    K3[f"K{rr}"] = f'=IF(OR(E{rr}="",H{rr}="",E{rr}=0),"",H{rr}/E{rr})'
+    K3[f"L{rr}"] = f'=IF(B{rr}="","",IFERROR(IF(INDEX($B$7:$B$11,MATCH(B{rr},$A$7:$A$11,0))="","",INDEX($B$7:$B$11,MATCH(B{rr},$A$7:$A$11,0))),""))'
+    K3[f"M{rr}"] = f'=IF(AND(ISNUMBER(L{rr}),ISNUMBER(E{rr}),G{rr}<>""),E{rr}*L{rr},"")'
+    K3[f"N{rr}"] = (f'=IF(OR(B{rr}="",H{rr}="",NOT(ISNUMBER(E{rr}))),"",IFERROR(IF(INDEX($D$7:$D$11,MATCH(B{rr},$A$7:$A$11,0))="","",'
+                    f'E{rr}*INDEX($D$7:$D$11,MATCH(B{rr},$A$7:$A$11,0))),""))')
+    for col in "IJKL":
+        K3[f"{col}{rr}"].number_format = PCT
+    for col in "MN":
+        K3[f"{col}{rr}"].number_format = "0.0"
+    for col in "IJKLMN":
+        K3[f"{col}{rr}"].fill = AUTO_FILL; K3[f"{col}{rr}"].font = font(color=DGRAY)
+    for j in range(15):
+        K3.cell(rr, 1 + j).border = BORDER
+K3.freeze_panes = "A15"
+
+# --- KR3 LP Pages (register)
+K3L["A1"] = "KR3: HubSpot landing pages"; K3L["A1"].font = font(bold=True, size=13, color=VIOLET)
+K3L["A2"] = "One row per landing page. Fill the 2026 conversion rate if the page existed. Fill the date it moved to the new template."
+K3L["A2"].font = font(italic=True, color=DGRAY)
+K3L["A4"] = "2026 average conversion rate, all landing pages"; K3L["A4"].font = font(bold=True)
+K3L["B4"].fill = INPUT_FILL; K3L["B4"].number_format = PCT; K3L["B4"].border = BORDER
+K3L["C4"] = "Used for new pages with no 2026 history. From HubSpot landing page analytics."; K3L["C4"].font = font(color=DGRAY)
+wb.defined_names["LP_BASE_ALL"] = DefinedName("LP_BASE_ALL", attr_text="'KR3 LP Pages'!$B$4")
+header_row(K3L, 7, ["Page name", "URL", "Purpose", "Active", "2026 conversion rate", "On new template since", "Status (auto)", "Notes"],
+           [30, 36, 20, 8, 12, 13, 16, 30])
+dv = DataValidation(type="list", formula1=REF["Yes/No"], allow_blank=True); K3L.add_data_validation(dv); dv.add("D8:D57")
+for rr in range(8, 58):
+    K3L[f"E{rr}"].number_format = PCT; K3L[f"F{rr}"].number_format = DATE
+    K3L[f"G{rr}"] = (f'=IF(A{rr}="","",IF(D{rr}<>"Yes","Inactive",IF(F{rr}="",IF(TODAY()>T_LP_TPL_LATEST,"Late","To move"),'
+                     f'IF(F{rr}<=T_LP_TPL_DATE,"Moved on time",IF(F{rr}<=T_LP_TPL_LATEST,"Moved in buffer","Moved late")))))')
+    K3L[f"G{rr}"].fill = AUTO_FILL
+    for j in range(8):
+        K3L.cell(rr, 1 + j).border = BORDER
+for txt, fl in (('"Moved on time"', GRN), ('"Moved in buffer"', AMBER), ('"Late"', RED), ('"Moved late"', RED)):
+    K3L.conditional_formatting.add("G8:G57", CellIsRule(operator="equal", formula=[txt], fill=fl))
+K3L.freeze_panes = "A8"
+
+# --- KR3 LP Results (monthly)
+K3R["A1"] = "KR3: Landing page results, monthly"; K3R["A1"].font = font(bold=True, size=13, color=VIOLET)
+K3R["A2"] = ("Once a month, one row per active page. Month = the 1st of that month. Scored metric: conversion = form submissions ÷ views, "
+             "against the page's 2026 rate. Bounce rate is context only.")
+K3R["A2"].font = font(italic=True, color=DGRAY)
+header_row(K3R, 3, ["Month", "Page", "Views", "Form submissions", "Bounce rate (context)", "Conversion (auto)",
+                    "On new template (auto)", "Baseline rate (auto)", "Expected submissions (auto)", "Notes"],
+           [12, 30, 9, 11, 11, 11, 11, 11, 12, 30])
+dv = DataValidation(type="list", formula1="'KR3 LP Pages'!$A$8:$A$57", allow_blank=True); K3R.add_data_validation(dv); dv.add("B4:B303")
+for rr in range(4, 304):
+    K3R[f"A{rr}"].number_format = "mmm yyyy"
+    K3R[f"E{rr}"].number_format = PCT
+    K3R[f"F{rr}"] = f'=IF(OR(C{rr}="",D{rr}="",C{rr}=0),"",D{rr}/C{rr})'
+    K3R[f"G{rr}"] = (f'=IF(OR(A{rr}="",B{rr}=""),"",IFERROR(IF(INDEX(\'KR3 LP Pages\'!$F$8:$F$57,MATCH(B{rr},\'KR3 LP Pages\'!$A$8:$A$57,0))="","No",'
+                     f'IF(INDEX(\'KR3 LP Pages\'!$F$8:$F$57,MATCH(B{rr},\'KR3 LP Pages\'!$A$8:$A$57,0))<=A{rr},"Yes","No")),""))')
+    K3R[f"H{rr}"] = (f'=IF(B{rr}="","",IFERROR(IF(INDEX(\'KR3 LP Pages\'!$E$8:$E$57,MATCH(B{rr},\'KR3 LP Pages\'!$A$8:$A$57,0))="",'
+                     f'IF(LP_BASE_ALL="","",LP_BASE_ALL),INDEX(\'KR3 LP Pages\'!$E$8:$E$57,MATCH(B{rr},\'KR3 LP Pages\'!$A$8:$A$57,0))),""))')
+    K3R[f"I{rr}"] = f'=IF(AND(ISNUMBER(C{rr}),ISNUMBER(H{rr}),D{rr}<>""),C{rr}*H{rr},"")'
+    for col in "FH":
+        K3R[f"{col}{rr}"].number_format = PCT
+    K3R[f"I{rr}"].number_format = "0.0"
+    for col in "FGHI":
+        K3R[f"{col}{rr}"].fill = AUTO_FILL; K3R[f"{col}{rr}"].font = font(color=DGRAY)
+    for j in range(10):
+        K3R.cell(rr, 1 + j).border = BORDER
+K3R.freeze_panes = "A4"
+
 
 # --- KR4 Tests
 K4["A1"] = "KR4: A/B test log"; K4["A1"].font = font(bold=True, size=13, color=VIOLET)
@@ -594,8 +695,11 @@ row += 1
 row = section(row, "6. Other KRs (detail on their sheets)")
 dhead(row, ["Key result", "Target", "Now", "", "", "", ""]); row += 1
 snap = [
-    ("KR3 Priority pages live (% of listed)", None, "=IF(COUNTA('KR3 Pages'!$B$4:$B$53)=0,\"\",COUNTIF('KR3 Pages'!$I$4:$I$53,\"Live\")/COUNTA('KR3 Pages'!$B$4:$B$53))", PCT),
-    ("KR3 Pages blocked: awaiting PIC", None, "=COUNTIF('KR3 Pages'!$I$4:$I$53,\"Blocked: awaiting PIC\")", "0"),
+    ('KR3a Newsletter template live (target 7 Jan)', '=T_EMAIL_TPL_DATE', "='KR3 Email'!$E$4", DATE),
+    ('KR3a Active landing pages on new template (target 31 Jan, latest 5 Feb)', 1, '=IF(COUNTIFS(\'KR3 LP Pages\'!$A$8:$A$57,"<>",\'KR3 LP Pages\'!$D$8:$D$57,"Yes")=0,"",COUNTIFS(\'KR3 LP Pages\'!$D$8:$D$57,"Yes",\'KR3 LP Pages\'!$F$8:$F$57,"<>")/COUNTIFS(\'KR3 LP Pages\'!$A$8:$A$57,"<>",\'KR3 LP Pages\'!$D$8:$D$57,"Yes"))', PCT),
+    ('KR3b Email CTR lift vs 2026, year to date', '=IF(T_EMAIL_UPLIFT="","",T_EMAIL_UPLIFT)', '=IF(SUMIFS(\'KR3 Email\'!$M$15:$M$214,\'KR3 Email\'!$D$15:$D$214,"Yes",\'KR3 Email\'!$M$15:$M$214,">0")=0,"",SUMIFS(\'KR3 Email\'!$G$15:$G$214,\'KR3 Email\'!$D$15:$D$214,"Yes",\'KR3 Email\'!$M$15:$M$214,">0")/SUMIFS(\'KR3 Email\'!$M$15:$M$214,\'KR3 Email\'!$D$15:$D$214,"Yes",\'KR3 Email\'!$M$15:$M$214,">0")-1)', PCT),
+    ('KR3c Landing page conversion lift vs 2026, year to date', '=IF(T_LP_UPLIFT="","",T_LP_UPLIFT)', '=IF(SUMIFS(\'KR3 LP Results\'!$I$4:$I$303,\'KR3 LP Results\'!$G$4:$G$303,"Yes",\'KR3 LP Results\'!$I$4:$I$303,">0")=0,"",SUMIFS(\'KR3 LP Results\'!$D$4:$D$303,\'KR3 LP Results\'!$G$4:$G$303,"Yes",\'KR3 LP Results\'!$I$4:$I$303,">0")/SUMIFS(\'KR3 LP Results\'!$I$4:$I$303,\'KR3 LP Results\'!$G$4:$G$303,"Yes",\'KR3 LP Results\'!$I$4:$I$303,">0")-1)', PCT),
+    ('KR3 guardrail: unsubscribe change vs 2026, year to date', '=IF(T_UNSUB_MAX="","",T_UNSUB_MAX)', '=IF(SUMIFS(\'KR3 Email\'!$N$15:$N$214,\'KR3 Email\'!$D$15:$D$214,"Yes",\'KR3 Email\'!$N$15:$N$214,">0")=0,"",SUMIFS(\'KR3 Email\'!$H$15:$H$214,\'KR3 Email\'!$D$15:$D$214,"Yes",\'KR3 Email\'!$N$15:$N$214,">0")/SUMIFS(\'KR3 Email\'!$N$15:$N$214,\'KR3 Email\'!$D$15:$D$214,"Yes",\'KR3 Email\'!$N$15:$N$214,">0")-1)', PCT),
     ("KR4 Tests concluded this year (target per quarter)", "=IF(T_TESTS=\"\",\"\",T_TESTS)", "=COUNTIFS('KR4 Tests'!$L$4:$L$103,\">=\"&DATE(%d,1,1))" % YEAR, "0"),
     ("KR5 Template families live (% of list)", None, "=IF(COUNTA('KR5 Templates'!$A$4:$A$63)=0,\"List pending\",COUNTIF('KR5 Templates'!$H$4:$H$63,\"Live\")/COUNTA('KR5 Templates'!$A$4:$A$63))", PCT),
     ("KR6 Brand audit pass rate, year to date", "=IF(T_AUDIT=\"\",\"\",T_AUDIT)", "=IF(COUNT('KR6 Brand Audit'!$K$4:$K$303)=0,\"\",SUM('KR6 Brand Audit'!$K$4:$K$303)/COUNT('KR6 Brand Audit'!$K$4:$K$303))", PCT),
@@ -644,7 +748,10 @@ lines = [
     ("Monthly, 15 minutes with Kaspar", "s"),
     ("Open the Dashboard. Write three lines in Review Log before the call: what moved, why, what you need.", ""),
     ("KR sheets", "s"),
-    ("KR3 Pages: list the F&O and BC pages. While a page has no PIC it shows Blocked and is not scored. Fill PIC assigned to start the clock.", ""),
+    ("KR3 Email: fill the 2026 baseline per email type once from HubSpot. Then log every send: delivered, opens, unique clicks, unsubscribes. Lift counts new-template sends only.", ""),
+    ("KR3 LP Pages: list every HubSpot landing page, its 2026 conversion rate if it existed, and the date it moved to the new template.", ""),
+    ("KR3 LP Results: once a month, one row per active page: views, form submissions, bounce rate (context only).", ""),
+    ("Why these metrics: open rate is inflated by Apple Mail Privacy Protection and driven by subject lines, so it is context only. Bounce rate counts a reader who leaves after a good read, so it is context only.", ""),
     ("KR4 Tests: one row per A/B test. It counts when Date concluded is filled.", ""),
     ("KR5 Templates: the family list is pending from Grady. A family counts as Live when its Live date is filled.", ""),
     ("KR6 Brand Audit: 10 assets made outside design each month, five Y/N checks each.", ""),
@@ -658,8 +765,8 @@ for i, (t, k) in enumerate(lines):
 D.sheet_properties.tabColor = VIOLET
 for s in QSHEETS: wb[s].sheet_properties.tabColor = BLUE
 O.sheet_properties.tabColor = GOLD
-for s in (K3, K4, K5, K6): s.sheet_properties.tabColor = GREEN
-order = ["Dashboard", "How to use"] + QSHEETS + ["OKRs 2027", "KR3 Pages", "KR4 Tests", "KR5 Templates", "KR6 Brand Audit", "Review Log", "Lists"]
+for s in (K3, K3L, K3R, K4, K5, K6): s.sheet_properties.tabColor = GREEN
+order = ["Dashboard", "How to use"] + QSHEETS + ["OKRs 2027", "KR3 Email", "KR3 LP Pages", "KR3 LP Results", "KR4 Tests", "KR5 Templates", "KR6 Brand Audit", "Review Log", "Lists"]
 wb._sheets = [wb[n] for n in order]
 wb.active = 0
 wb.save(OUT)
